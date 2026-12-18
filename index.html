@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis XV Años - Meylyn Roman Velasquez</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Pinyon+Script&family=Montserrat:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Paleta Reino de Cristal - Rosa y Plateado */
+            --panel-light: rgba(255, 246, 249, 0.74);
+            --panel-deep: rgba(251, 232, 239, 0.78);
+            --rose: #C9587D;                 /* acento principal (buen contraste sobre claro) */
+            --rose-soft: #E8A3BA;
+            --rose-glow: rgba(214, 103, 134, 0.45);
+            --silver: #8E92A6;               /* plata para etiquetas */
+            --silver-light: #C9CCD8;
+            --text-dark: #5A2A3D;            /* vino rosado para lectura */
+            --text-muted: #8A6475;
+
+            --transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body, html {
+            width: 100%;
+            font-family: 'Montserrat', sans-serif;
+            background-color: #fbe9ee;
+            background-image: url('assets/fondo.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* --- DESTELLOS PLATEADOS --- */
+        .sparkle-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 1; overflow: hidden;
+        }
+        .sparkle {
+            position: absolute; border-radius: 50%; opacity: 0;
+            background: #fff;
+            box-shadow: 0 0 10px 3px var(--silver-light), 0 0 18px 5px rgba(232,163,186,0.6);
+            animation: twinkle 4s infinite, drift 22s infinite linear;
+        }
+        .sparkle.rose { box-shadow: 0 0 10px 3px var(--rose-soft), 0 0 16px 4px rgba(255,255,255,0.8); }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 0.95; }
+        }
+        @keyframes drift {
+            0% { transform: translateY(110vh) translateX(0px); }
+            100% { transform: translateY(-10vh) translateX(80px); }
+        }
+
+        /* --- REPRODUCTOR DE MÚSICA --- */
+        .sticky-music-btn {
+            position: fixed; bottom: 30px; right: 30px; width: 50px; height: 50px;
+            background: linear-gradient(135deg, var(--rose), #e27a9c);
+            border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 6px 22px var(--rose-glow); z-index: 2000; cursor: pointer;
+            opacity: 0; visibility: hidden; transform: translateY(20px) scale(0.9);
+            transition: all 0.6s var(--transition-smooth);
+            border: 2px solid rgba(255,255,255,0.8); outline: none;
+        }
+        body.content-active .sticky-music-btn { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+        .sticky-music-btn:hover { transform: scale(1.1); }
+        .sticky-music-btn:focus-visible { outline: 3px solid var(--silver); outline-offset: 3px; }
+        .sticky-music-btn svg { width: 18px; height: 18px; fill: #fff; }
+
+        /* --- SOBRE --- */
+        #envelope-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('assets/fondo.jpg');
+            background-size: cover; background-position: center;
+            z-index: 1000; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 1.2s ease-in-out, visibility 1.2s;
+        }
+        #envelope-screen::before {
+            content: ''; position: absolute; inset: 0;
+            background: rgba(255, 240, 245, 0.35); z-index: 1;
+            backdrop-filter: blur(2px);
+        }
+        #envelope-screen.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
+
+        .envelope-text-container {
+            text-align: center; margin-bottom: 50px;
+            animation: floatText 4s ease-in-out infinite;
+            position: relative; z-index: 10;
+        }
+        .env-tag {
+            font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 8px;
+            text-transform: uppercase; color: var(--silver); font-weight: 600;
+        }
+        .env-title {
+            font-family: 'Pinyon Script', cursive; font-size: 88px;
+            color: var(--rose); line-height: 1.1; margin-top: 5px;
+            text-shadow: 0 2px 18px rgba(255,255,255,0.9);
+        }
+        .env-surname {
+            font-family: 'Cinzel', serif; font-size: 15px; letter-spacing: 6px;
+            color: var(--text-dark); text-transform: uppercase; margin-top: 6px;
+        }
+
+        .envelope-wrapper { position: relative; cursor: pointer; transition: transform 0.6s var(--transition-smooth); z-index: 10; }
+        .envelope-wrapper:hover { transform: translateY(-8px); }
+
+        .envelope {
+            position: relative; width: 320px; height: 210px;
+            background-color: #FFFFFF; border-radius: 2px;
+            box-shadow: 0 15px 35px rgba(150, 70, 100, 0.3), 0 0 50px rgba(232, 163, 186, 0.5);
+            border: 1px solid rgba(255,255,255,0.9);
+        }
+        .envelope::before {
+            content: ''; position: absolute; top: 0; right: 0;
+            border-right: 160px solid #F8ECEF; border-top: 105px solid transparent;
+            border-bottom: 105px solid #F8ECEF; z-index: 2;
+        }
+        .envelope::after {
+            content: ''; position: absolute; top: 0; left: 0;
+            border-left: 160px solid #FDF6F8; border-top: 105px solid transparent;
+            border-bottom: 105px solid #FDF6F8; z-index: 2;
+        }
+        .front-flap {
+            position: absolute; top: 0; left: 0;
+            border-left: 160px solid transparent; border-right: 160px solid transparent;
+            border-top: 115px solid #F2E3E8; transform-origin: top;
+            transition: transform 0.9s var(--transition-smooth); z-index: 4;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+        .envelope-wrapper.open .front-flap { transform: rotateX(180deg); z-index: 1; }
+
+        .wax-seal {
+            position: absolute; top: 90px; left: 50%; transform: translateX(-50%);
+            width: 48px; height: 48px;
+            background: linear-gradient(135deg, #f0f1f6, #b4b8c8 55%, #e6e8ef);
+            border-radius: 50%; z-index: 5; display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 4px 18px rgba(142, 146, 166, 0.8);
+            transition: opacity 0.5s ease 0.1s, transform 0.5s ease;
+            border: 1px solid rgba(255,255,255,0.9);
+        }
+        .wax-seal svg { width: 24px; height: 24px; fill: var(--rose); }
+        .envelope-wrapper.open .wax-seal { opacity: 0; transform: translateX(-50%) scale(0.5); pointer-events: none; }
+
+        .hint-text {
+            text-align: center; font-size: 11px; font-weight: 500; text-transform: uppercase;
+            letter-spacing: 4px; color: var(--text-dark); margin-top: 40px;
+            animation: pulse 2.5s infinite;
+        }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+        @keyframes floatText { 0% { transform: translateY(0); } 50% { transform: translateY(-5px); } 100% { transform: translateY(0); } }
+
+        /* --- CONTENIDO PRINCIPAL --- */
+        #main-invitation {
+            display: none; width: 100%; flex-direction: column; align-items: center;
+            opacity: 0; animation: fadeInMain 2s forwards 0.3s; position: relative;
+        }
+        body.content-active #main-invitation { display: flex; }
+        @keyframes fadeInMain { to { opacity: 1; } }
+
+        .anim-element { opacity: 0; transition: all 1.2s var(--transition-smooth); position: relative; z-index: 2; }
+        .anim-fade-up { transform: translateY(50px); }
+        .anim-fade-up.in-view { opacity: 1; transform: translateY(0); }
+        .anim-zoom { transform: scale(0.9); opacity: 0; filter: blur(5px); }
+        .anim-zoom.in-view { opacity: 1; transform: scale(1); filter: blur(0); }
+        .anim-glow.in-view { animation: softGlow 3s infinite alternate; }
+        @keyframes softGlow { from { text-shadow: 0 0 8px rgba(214,103,134,0.15); } to { text-shadow: 0 0 22px rgba(214,103,134,0.55); } }
+
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.3s; }
+        .delay-3 { transition-delay: 0.5s; }
+        .delay-4 { transition-delay: 0.7s; }
+
+        .section-block {
+            width: 100%; padding: 120px 20px; display: flex; flex-direction: column; align-items: center; text-align: center;
+            position: relative; overflow: hidden;
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+        }
+        .bg-1 { background-color: var(--panel-light); border-bottom: 1px solid rgba(142, 146, 166, 0.25); }
+        .bg-2 { background-color: var(--panel-deep); border-bottom: 1px solid rgba(142, 146, 166, 0.25); }
+
+        .tag-line {
+            font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 5px;
+            text-transform: uppercase; color: var(--silver); margin-bottom: 25px; font-weight: 600;
+        }
+        .title-script {
+            font-family: 'Pinyon Script', cursive; font-size: 96px;
+            color: var(--rose); margin-bottom: 10px; line-height: 1.1; font-weight: 400;
+        }
+        .title-surname {
+            font-family: 'Cinzel', serif; font-size: 20px; letter-spacing: 8px; text-transform: uppercase;
+            color: var(--text-dark); font-weight: 500;
+        }
+        .body-serif {
+            font-family: 'Cormorant Garamond', serif; font-size: 23px;
+            line-height: 1.6; color: var(--text-dark); font-style: italic;
+            max-width: 600px; padding: 0 15px; font-weight: 500;
+        }
+        .line-divider { width: 1px; height: 70px; background: linear-gradient(to bottom, transparent, var(--silver), transparent); margin: 35px auto; }
+        .line-horizontal { width: 80px; height: 1px; background: linear-gradient(to right, transparent, var(--silver), transparent); margin: 50px auto; }
+
+        .photo-frame {
+            width: 100%; max-width: 420px; margin: 40px auto; border-radius: 10px; overflow: hidden;
+            border: 1px solid var(--silver-light); position: relative; z-index: 2;
+            box-shadow: 0 18px 40px rgba(150, 70, 100, 0.25), 0 0 30px rgba(255,255,255,0.6);
+            background: rgba(255,255,255,0.75); padding: 10px;
+        }
+        .photo-frame img { width: 100%; display: block; border-radius: 6px; transition: transform 1s ease; }
+        .photo-frame:hover img { transform: scale(1.04); }
+
+        .info-title {
+            font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 4px; line-height: 1.5;
+            text-transform: uppercase; color: var(--silver); margin-bottom: 15px; font-weight: 600;
+        }
+        .info-data {
+            font-family: 'Cormorant Garamond', serif; font-size: 34px;
+            color: var(--text-dark); margin-bottom: 5px; font-weight: 500; line-height: 1.3;
+        }
+
+        /* --- CONTADOR --- */
+        .countdown-container { display: flex; justify-content: center; gap: 15px; margin: 40px auto; z-index: 2; position: relative; }
+        .time-box {
+            background: rgba(255,255,255,0.7); border: 1px solid var(--silver-light); border-radius: 12px;
+            padding: 15px 12px; min-width: 75px; display: flex; flex-direction: column; align-items: center;
+            backdrop-filter: blur(10px); box-shadow: 0 10px 22px rgba(150, 70, 100, 0.18);
+        }
+        .time-box span { font-family: 'Cinzel', serif; font-size: 28px; color: var(--rose); font-weight: 600; line-height: 1.2; }
+        .time-box small { font-family: 'Montserrat', sans-serif; font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); margin-top: 5px; }
+
+        .btn-solid {
+            display: inline-block; background: linear-gradient(135deg, var(--rose), #dd7596); color: #fff; padding: 17px 35px;
+            font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 3px;
+            text-transform: uppercase; text-decoration: none; border: 1px solid rgba(255,255,255,0.7);
+            cursor: pointer; border-radius: 30px; transition: all 0.4s ease; margin-top: 30px; position: relative; z-index: 5;
+            box-shadow: 0 10px 26px rgba(201, 88, 125, 0.35);
+        }
+        .btn-solid:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(201, 88, 125, 0.5); }
+        .btn-solid:focus-visible { outline: 3px solid var(--silver); outline-offset: 3px; }
+
+        /* --- CALENDARIO --- */
+        .calendar-wrapper {
+            width: 100%; max-width: 340px; margin: 40px auto; padding: 35px 25px; background: rgba(255,255,255,0.72);
+            border-radius: 12px; box-shadow: 0 15px 40px rgba(150, 70, 100, 0.22); box-sizing: border-box;
+            border: 1px solid var(--silver-light); backdrop-filter: blur(12px); position: relative; z-index: 2;
+        }
+        .calendar-month { font-family: 'Cinzel', serif; font-size: 20px; color: var(--silver); text-transform: uppercase; letter-spacing: 4px; margin-bottom: 4px; font-weight: 600; }
+        .calendar-year { font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--text-muted); margin-bottom: 26px; letter-spacing: 3px; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; width: 100%; box-sizing: border-box; }
+        .cal-header { font-family: 'Montserrat', sans-serif; font-size: clamp(10px, 3vw, 12px); font-weight: 500; color: var(--rose); padding-bottom: 12px; }
+        .cal-day { font-family: 'Cormorant Garamond', serif; font-size: clamp(16px, 4.5vw, 20px); font-weight: 500; color: var(--text-muted); display: flex; justify-content: center; align-items: center; aspect-ratio: 1; }
+        .cal-day.active { background: linear-gradient(135deg, var(--rose), #e27a9c); color: #fff; border-radius: 50%; font-weight: 600; box-shadow: 0 0 18px var(--rose-glow); }
+
+        /* --- ITINERARIO --- */
+        .timeline { width: 100%; max-width: 420px; margin: 30px auto 0; position: relative; z-index: 2; text-align: left; }
+        .timeline::before { content: ''; position: absolute; left: 21px; top: 22px; bottom: 22px; width: 1px; background: linear-gradient(to bottom, var(--silver-light), var(--rose-soft), var(--silver-light)); }
+        .timeline-item { position: relative; padding: 0 0 38px 68px; min-height: 44px; }
+        .timeline-item:last-child { padding-bottom: 0; }
+        .timeline-icon {
+            position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; color: var(--rose);
+            background: rgba(255,255,255,0.92); border: 1px solid var(--silver-light);
+            box-shadow: 0 4px 14px var(--rose-glow);
+        }
+        .timeline-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+        .timeline-time { padding-top: 2px; font-family: 'Cinzel', serif; font-size: 15px; letter-spacing: 2px; color: var(--rose); font-weight: 600; }
+        .timeline-event { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--text-dark); line-height: 1.2; margin-top: 4px; font-weight: 500; }
+
+        /* --- MAPA --- */
+        .map-box {
+            width: 100%; max-width: 550px; height: 320px; margin: 30px auto; overflow: hidden; border-radius: 10px;
+            box-shadow: 0 15px 36px rgba(150, 70, 100, 0.28); position: relative; z-index: 2; border: 1px solid var(--silver-light);
+        }
+        .map-box iframe { width: 100%; height: 100%; border: none; }
+
+        /* --- FORMULARIOS --- */
+        .form-group { width: 100%; max-width: 400px; margin: 0 auto 20px auto; position: relative; z-index: 2; }
+        .input-line {
+            width: 100%; padding: 18px 20px; background: rgba(255,255,255,0.75); border: 1px solid var(--silver-light);
+            border-radius: 8px; color: var(--text-dark); font-family: 'Montserrat', sans-serif; font-size: 15px; font-weight: 400; outline: none;
+            text-align: center; transition: all 0.4s; backdrop-filter: blur(8px);
+        }
+        .input-line:focus { border-color: var(--rose); box-shadow: 0 0 18px rgba(214,103,134,0.3); background: #fff; }
+        .input-line::placeholder { color: var(--text-muted); }
+        .input-line:disabled { color: var(--rose); background-color: rgba(255,255,255,0.5); cursor: not-allowed; font-weight: 500; }
+        textarea.input-line { resize: vertical; min-height: 100px; }
+        select.input-line { appearance: none; text-align-last: center; cursor: pointer; }
+        select.input-line option { background: #fff; color: var(--text-dark); }
+
+        /* --- PASE --- */
+        .ticket-card {
+            width: 100%; max-width: 380px; margin: 30px auto; background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(250, 226, 234, 0.9));
+            padding: 50px 25px; position: relative; text-align: center; border-radius: 15px;
+            box-shadow: 0 20px 44px rgba(150, 70, 100, 0.28), 0 0 30px rgba(255,255,255,0.7);
+            border: 1px solid var(--silver-light); z-index: 2; backdrop-filter: blur(15px);
+        }
+        .ticket-card::before, .ticket-card::after {
+            content: ''; position: absolute; top: 50%; transform: translateY(-50%); width: 30px; height: 30px;
+            background-color: #fbe9ee; border-radius: 50%; border: 1px solid var(--silver-light);
+        }
+        .ticket-card::before { left: -16px; }
+        .ticket-card::after { right: -16px; }
+
+        /* --- SELECTOR DE IDIOMA --- */
+        .lang-switch {
+            position: fixed; top: calc(16px + env(safe-area-inset-top, 0px)); right: 16px; z-index: 2100;
+            display: flex; gap: 2px; padding: 4px; border-radius: 30px;
+            background: rgba(255,255,255,0.8); border: 1px solid var(--silver-light);
+            box-shadow: 0 6px 18px rgba(150, 70, 100, 0.2); backdrop-filter: blur(10px);
+        }
+        .lang-switch button {
+            font-family: 'Cinzel', serif; font-size: 12px; font-weight: 600; letter-spacing: 2px;
+            padding: 8px 14px; border: none; border-radius: 30px; cursor: pointer;
+            background: transparent; color: var(--text-muted); transition: all 0.3s ease;
+        }
+        .lang-switch button.active { background: linear-gradient(135deg, var(--rose), #e27a9c); color: #fff; box-shadow: 0 3px 10px var(--rose-glow); }
+        .lang-switch button:focus-visible { outline: 3px solid var(--silver); outline-offset: 2px; }
+
+        @media (max-width: 400px) {
+            .env-title { font-size: 64px; }
+            .title-script { font-size: 70px; }
+            .title-surname { font-size: 16px; letter-spacing: 6px; }
+            .section-block { padding: 90px 15px; }
+            .info-data { font-size: 28px; }
+            .countdown-container { gap: 10px; }
+            .time-box { min-width: 60px; padding: 12px 5px; }
+            .time-box span { font-size: 22px; }
+            .map-box { height: 260px; }
+            .envelope { width: 300px; height: 195px; }
+            .envelope::before, .envelope::after { border-left-width: 150px; border-right-width: 150px; border-top-width: 97px; border-bottom-width: 97px; }
+            .front-flap { border-left-width: 150px; border-right-width: 150px; border-top-width: 105px; }
+            .wax-seal { top: 82px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .sparkle, .envelope-text-container, .hint-text, .anim-glow.in-view { animation: none; }
+            .anim-element { transition: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SELECTOR DE IDIOMA (visible en el sobre y en el cuerpo de la invitación) -->
+    <div class="lang-switch" role="group" aria-label="Idioma / Language">
+        <button type="button" data-lang="es" class="active" aria-pressed="true">ES</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+
+    <!-- AUDIO OCULTO -->
+    <audio id="bg-music" src="assets/song.mp3" loop></audio>
+
+    <!-- BOTÓN STICKY DE MÚSICA -->
+    <button id="music-btn" class="sticky-music-btn" onclick="toggleMusic()" aria-label="Controlar música" data-i18n-aria="music">
+        <svg id="music-icon-play" style="display:none;" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="music-icon-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+    </button>
+
+    <!-- PANTALLA INICIAL DEL SOBRE -->
+    <div id="envelope-screen">
+        <div class="envelope-text-container">
+            <div class="env-tag" data-i18n="xv">Mis XV Años</div>
+            <h1 class="env-title">Meylyn</h1>
+            <div class="env-surname">Roman Velasquez</div>
+        </div>
+
+        <div class="envelope-wrapper" onclick="openEnvelope()">
+            <div class="front-flap"></div>
+            <div class="wax-seal">
+                <svg viewBox="0 0 24 24"><path d="M5 16L3 7l5 4 4-6 4 6 5-4-2 9H5zm0 2h14v2H5z"/></svg>
+            </div>
+            <div class="envelope"></div>
+        </div>
+
+        <div class="hint-text" style="position: relative; z-index: 10;" data-i18n="hint">Toca para abrir tu invitación</div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main id="main-invitation">
+
+        <!-- Destellos (generados por JS) -->
+        <div id="sparkles" class="sparkle-container"></div>
+
+        <!-- Portada (Foto 1) -->
+        <section class="section-block bg-1">
+            <div class="anim-element anim-fade-up delay-1 tag-line" data-i18n="xv">Mis XV Años</div>
+            <h1 class="anim-element anim-zoom anim-glow delay-2 title-script">Meylyn</h1>
+            <div class="anim-element anim-fade-up delay-2 title-surname">Roman Velasquez</div>
+            <div class="anim-element anim-fade-up delay-3 line-divider"></div>
+        </section>
+
+        <!-- Padres (Foto 2) -->
+        <section class="section-block bg-2">
+            <div class="anim-element anim-fade-up delay-1 info-title" data-i18n="parents">Con el amor y la bendición de mis padres</div>
+            <div class="anim-element anim-fade-up delay-2 info-data">Darwin Roman</div>
+            <div class="anim-element anim-fade-up delay-3" style="font-family: 'Cinzel', serif; font-size: 20px; color: var(--rose); margin: 15px 0;">&</div>
+            <div class="anim-element anim-fade-up delay-3 info-data">Olga Velasquez</div>
+        </section>
+
+        <!-- Fecha, Contador y Calendario (Foto 3) -->
+        <section class="section-block bg-1">
+            <div class="anim-element anim-fade-up delay-1 info-title" style="letter-spacing: 2px;" data-i18n="dateIntro">Te invito a celebrar conmigo el</div>
+            <div class="anim-element anim-fade-up delay-2 info-data" style="font-size: 42px; font-weight: 600; color: var(--rose);" data-i18n="dateMain">27 de Marzo</div>
+            <div class="anim-element anim-fade-up delay-3 info-data" style="font-size: 24px; color: var(--silver); letter-spacing: 2px;">2027</div>
+
+            <!-- CONTADOR -->
+            <div class="anim-element anim-fade-up delay-4 countdown-container">
+                <div class="time-box"><span id="days">00</span><small data-i18n="days">Días</small></div>
+                <div class="time-box"><span id="hours">00</span><small data-i18n="hrs">Hrs</small></div>
+                <div class="time-box"><span id="minutes">00</span><small data-i18n="min">Min</small></div>
+                <div class="time-box"><span id="seconds">00</span><small data-i18n="sec">Seg</small></div>
+            </div>
+
+            <!-- CALENDARIO: Marzo 2027 (el 1 cae en lunes, el 27 en sábado) -->
+            <div class="anim-element anim-zoom delay-4 calendar-wrapper">
+                <div class="calendar-month" data-i18n="month">Marzo</div>
+                <div class="calendar-year">2027</div>
+                <div class="calendar-grid">
+                    <div class="cal-header" data-i18n="d0">D</div><div class="cal-header" data-i18n="d1">L</div><div class="cal-header" data-i18n="d2">M</div><div class="cal-header" data-i18n="d3">M</div><div class="cal-header" data-i18n="d4">J</div><div class="cal-header" data-i18n="d5">V</div><div class="cal-header" data-i18n="d6">S</div>
+                    <div></div><div class="cal-day">1</div><div class="cal-day">2</div><div class="cal-day">3</div><div class="cal-day">4</div><div class="cal-day">5</div><div class="cal-day">6</div>
+                    <div class="cal-day">7</div><div class="cal-day">8</div><div class="cal-day">9</div><div class="cal-day">10</div><div class="cal-day">11</div><div class="cal-day">12</div><div class="cal-day">13</div>
+                    <div class="cal-day">14</div><div class="cal-day">15</div><div class="cal-day">16</div><div class="cal-day">17</div><div class="cal-day">18</div><div class="cal-day">19</div><div class="cal-day">20</div>
+                    <div class="cal-day">21</div><div class="cal-day">22</div><div class="cal-day">23</div><div class="cal-day">24</div><div class="cal-day">25</div><div class="cal-day">26</div><div class="cal-day active">27</div>
+                    <div class="cal-day">28</div><div class="cal-day">29</div><div class="cal-day">30</div><div class="cal-day">31</div>
+                </div>
+            </div>
+
+            <a id="cal-link" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=XV+A%C3%B1os+de+Meylyn+Roman+Velasquez&dates=20270327T170000/20270328T010000&location=Reyes+Reception+Hall&details=Te+esperamos+para+celebrar+los+XV+A%C3%B1os+de+Meylyn" target="_blank" rel="noopener" class="anim-element anim-fade-up delay-4 btn-solid" data-i18n="addCal">Agendar Evento</a>
+        </section>
+
+        <!-- Recepción, Mapa e Itinerario (Fotos 4) -->
+        <section class="section-block bg-2">
+
+            <div class="anim-element anim-fade-up delay-1 info-title" data-i18n="reception">Recepción</div>
+            <div class="anim-element anim-fade-up delay-2 info-data">Reyes Reception Hall</div>
+            <div class="anim-element anim-fade-up delay-3 tag-line" style="font-size: 14px; margin: 15px 0; color: var(--text-muted); text-transform: none; letter-spacing: 3px;" data-i18n-html="recTime">5:00 p.m. &nbsp;a&nbsp; 1:00 a.m.</div>
+
+            <div class="anim-element anim-zoom delay-4 map-box">
+                <iframe src="https://www.google.com/maps?q=Reyes+Reception+Hall&output=embed" title="Ubicación de la recepción" data-i18n-title="mapTitle" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
+            <a href="https://maps.app.goo.gl/B7fiBH5t5DUvyFyQ9?g_st=ic" target="_blank" rel="noopener" class="anim-element anim-fade-up delay-4 btn-solid" data-i18n="openMaps">Abrir en Maps</a>
+
+            <div class="anim-element anim-zoom line-horizontal" style="margin-top: 80px;"></div>
+
+            <div class="anim-element anim-fade-up delay-1 info-title" data-i18n="itinerary">Itinerario</div>
+            <div class="anim-element anim-fade-up delay-2 timeline">
+                <div class="timeline-item">
+                    <div class="timeline-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></div>
+                    <div class="timeline-time">5:30 – 7:30 p.m.</div>
+                    <div class="timeline-event" data-i18n="dinner">Comida</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 16L3 7l5 4 4-6 4 6 5-4-2 9H5z"/><path d="M5 20h14"/></svg></div>
+                    <div class="timeline-time">7:30 – 9:00 p.m.</div>
+                    <div class="timeline-event" data-i18n="presentation">Presentación</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+                    <div class="timeline-time">9:00 p.m. – 1:00 a.m.</div>
+                    <div class="timeline-event" data-i18n="dance">Baile</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dress Code (Foto 5) -->
+        <section class="section-block bg-1">
+            <div class="anim-element anim-fade-up delay-1 info-title" data-i18n="dress">Código de Vestimenta</div>
+            <div class="anim-element anim-fade-up delay-2 info-data" style="font-family: 'Cinzel', serif; font-size: 36px; margin: 25px 0; letter-spacing: 5px; color: var(--rose);">
+                FORMAL
+            </div>
+            <div class="anim-element anim-fade-up delay-3 line-divider" style="height: 40px;"></div>
+            <p class="anim-element anim-fade-up delay-4 body-serif" style="font-size: 21px;" data-i18n-html="dressNote">
+                Te pido amablemente <strong>reservar el color rosa</strong> exclusivamente para la quinceañera.
+            </p>
+        </section>
+
+        <!-- Mesa de Regalos (Foto 6) -->
+        <section class="section-block bg-2">
+            <div class="anim-element anim-fade-up delay-1 info-title" data-i18n="gifts">Mesa de Regalos</div>
+            <div class="anim-element anim-fade-up delay-3 info-data" style="font-size: 36px; color: var(--rose);" data-i18n="envelopes">Lluvia de Sobres</div>
+
+            <p class="anim-element anim-fade-up delay-4 body-serif" style="margin-top: 25px; font-size: 21px;" data-i18n="giftsNote">
+                Tu presencia es el mejor regalo. Si deseas tener un detalle conmigo, habrá un cofre en la recepción para recibir tu lluvia de sobres.
+            </p>
+        </section>
+
+        <!-- Mensaje Especial (Foto 7) -->
+        <section class="section-block bg-1">
+            <div class="anim-element anim-zoom delay-1">
+                <svg viewBox="0 0 24 24" style="width: 54px; height: 54px; fill: var(--rose); margin-bottom: 20px; filter: drop-shadow(0 0 10px rgba(214, 103, 134, 0.4));">
+                    <path d="M5 16L3 7l5 4 4-6 4 6 5-4-2 9H5zm0 2h14v2H5z"/>
+                </svg>
+            </div>
+
+            <p class="anim-element anim-fade-up delay-2 body-serif" style="font-size: 25px; line-height: 1.8; padding: 28px; border: 1px solid var(--silver-light); border-radius: 12px; background: rgba(255,255,255,0.7); backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(150, 70, 100, 0.2);" data-i18n="quote">
+                "Gracias por acompañarme en este día tan especial. Su presencia y cariño significan muchísimo para mí. Espero compartir con ustedes momentos inolvidables y crear recuerdos que llevaré siempre en mi corazón. ¡Gracias por ser parte de este sueño!"
+            </p>
+        </section>
+
+        <!-- Galería en Vivo (Foto 8) -->
+        <section class="section-block bg-2">
+            <div class="anim-element anim-fade-up delay-1 info-title" data-i18n="capture">Captura la Magia</div>
+            <div class="anim-element anim-fade-up delay-2 info-data" style="font-size: 34px;" data-i18n="live">Galería en Vivo</div>
+            <p class="anim-element anim-fade-up delay-3 body-serif" style="margin: 25px auto; font-size: 21px;" data-i18n="liveNote">
+                Ayúdame a guardar cada momento de esta noche. Comparte las fotos y videos que tomes directamente en nuestro álbum digital.
+            </p>
+            <a href="https://drive.google.com/drive/folders/15LFJEVz4_XYmIaSRdV5v9f6Cqfi7R5gf?usp=sharing" target="_blank" rel="noopener" class="anim-element anim-fade-up delay-4 btn-solid" data-i18n="upload">Subir mis Fotos</a>
+        </section>
+
+        <!-- RSVP y Pases -->
+        <section class="section-block bg-1">
+
+            <!-- Tarjeta de pase (oculta salvo que haya ?id=) -->
+            <div id="pases-section" style="display: none; width: 100%;">
+                <div class="anim-element anim-fade-up delay-1 info-title" data-i18n="pass">Tu Pase de Invitado</div>
+                <div class="anim-element anim-zoom delay-2 ticket-card">
+                    <div class="tag-line" style="margin-bottom: 20px; color: var(--rose);" data-i18n="royal">Invitación Real</div>
+
+                    <div id="ticket-name" style="font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--rose); font-style: italic; margin-bottom: 15px; font-weight: 600; line-height: 1.2;" data-i18n="guestDefault">
+                        Invitado Especial
+                    </div>
+
+                    <div class="body-serif" style="font-size: 19px; margin-bottom: 15px; padding: 0;" data-i18n="reserved">Lugares Reservados</div>
+                    <div id="ticket-count" style="font-family: 'Cinzel', serif; font-size: 60px; font-weight: 500; color: var(--text-dark); line-height: 1;">
+                        0
+                    </div>
+                    <div style="font-family: 'Montserrat', sans-serif; font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); margin-top: 35px;" data-i18n="showScreen">
+                        Muestra esta pantalla al llegar a la recepción
+                    </div>
+                </div>
+                <div class="anim-element anim-fade-up line-horizontal" style="margin: 60px auto;"></div>
+            </div>
+
+            <!-- Formulario RSVP -->
+            <div class="anim-element anim-fade-up delay-1 info-title">RSVP</div>
+            <div class="anim-element anim-fade-up delay-2 info-data" style="font-size: 34px;" data-i18n="confirm">Confirmar Asistencia</div>
+            <p class="anim-element anim-fade-up delay-3 body-serif" style="margin: 15px auto 35px auto; font-size: 21px;" data-i18n="rsvpNote">
+                Agradeceré tu confirmación lo antes posible para preparar una velada perfecta.
+            </p>
+
+            <div class="anim-element anim-fade-up delay-4 form-group">
+                <input type="text" id="rsvp-name" class="input-line" placeholder="Tu nombre y apellido" data-i18n-ph="rsvpName">
+            </div>
+            <div class="anim-element anim-fade-up delay-4 form-group">
+                <select id="rsvp-status" class="input-line">
+                    <option value="" disabled selected data-i18n="join">¿Me acompañarás en mi fiesta?</option>
+                    <option value="yes" data-i18n="yes">Con gusto asistiré</option>
+                    <option value="no" data-i18n="no">No me será posible asistir</option>
+                </select>
+            </div>
+
+            <div class="anim-element anim-fade-up delay-4 form-group">
+                <select id="rsvp-guests" class="input-line" style="display: none;">
+                    <option value="" disabled selected data-i18n="guestsQ">¿Cuántas personas asisten?</option>
+                </select>
+            </div>
+
+            <button onclick="sendRSVP()" class="anim-element anim-fade-up delay-4 btn-solid" style="margin-bottom: 70px;" data-i18n="sendWA">Confirmar por WhatsApp</button>
+
+            <div class="anim-element anim-zoom line-divider"></div>
+
+            <!-- Muro de Deseos -->
+            <div class="anim-element anim-fade-up delay-1 info-title" data-i18n="wishesTag">Mensajes Especiales</div>
+            <div class="anim-element anim-fade-up delay-2 info-data" style="font-size: 34px;" data-i18n="wall">Muro de los Deseos</div>
+            <p class="anim-element anim-fade-up delay-3 body-serif" style="margin: 15px auto 25px auto; font-size: 21px;" data-i18n="wallNote">
+                Déjame unas palabras que atesoraré por siempre.
+            </p>
+
+            <div class="anim-element anim-fade-up delay-3 form-group" style="margin-top: 30px;">
+                <input type="text" id="wish-name" class="input-line" placeholder="De parte de..." data-i18n-ph="wishName">
+            </div>
+            <div class="anim-element anim-fade-up delay-4 form-group">
+                <textarea id="wish-message" class="input-line" placeholder="Escribe aquí tu mensaje..." data-i18n-ph="wishMsg"></textarea>
+            </div>
+            <button onclick="sendWish()" class="anim-element anim-fade-up delay-4 btn-solid" style="margin-bottom: 50px;" data-i18n="sendMsg">Enviar Mensaje</button>
+
+        </section>
+
+    </main>
+
+    <script>
+
+        // --- DESTELLOS ---
+        function createSparkles() {
+            const container = document.getElementById('sparkles');
+            const total = 35;
+            for (let i = 0; i < total; i++) {
+                const s = document.createElement('div');
+                s.className = 'sparkle' + (i % 3 === 0 ? ' rose' : '');
+                s.style.left = Math.random() * 100 + 'vw';
+                s.style.top = Math.random() * 120 + 'vh';
+                const size = (Math.random() * 3 + 2) + 'px';
+                s.style.width = size;
+                s.style.height = size;
+                s.style.animationDelay = (Math.random() * 5) + 's';
+                s.style.animationDuration = (Math.random() * 2 + 2.5) + 's, ' + (Math.random() * 15 + 18) + 's';
+                container.appendChild(s);
+            }
+        }
+
+        // --- CONTROL DE AUDIO ---
+        let isMusicPlaying = false;
+        const bgMusic = document.getElementById('bg-music');
+        const playIcon = document.getElementById('music-icon-play');
+        const pauseIcon = document.getElementById('music-icon-pause');
+
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                playIcon.style.display = 'block';
+                pauseIcon.style.display = 'none';
+            } else {
+                bgMusic.play();
+                playIcon.style.display = 'none';
+                pauseIcon.style.display = 'block';
+            }
+            isMusicPlaying = !isMusicPlaying;
+        }
+
+        // --- ANIMACIÓN INICIAL DEL SOBRE ---
+        function openEnvelope() {
+            const wrapper = document.querySelector('.envelope-wrapper');
+            const screen = document.getElementById('envelope-screen');
+            wrapper.classList.add('open');
+
+            setTimeout(() => {
+                screen.classList.add('fade-out');
+                document.body.classList.add('content-active');
+                createSparkles();
+
+                bgMusic.play().then(() => {
+                    isMusicPlaying = true;
+                    playIcon.style.display = 'none';
+                    pauseIcon.style.display = 'block';
+                }).catch(e => {
+                    console.log("El navegador bloqueó el autoplay de audio.");
+                    isMusicPlaying = false;
+                    playIcon.style.display = 'block';
+                    pauseIcon.style.display = 'none';
+                });
+            }, 1000);
+        }
+
+        // --- INTERSECTION OBSERVER ---
+        document.addEventListener("DOMContentLoaded", () => {
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in-view');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { root: null, rootMargin: '0px', threshold: 0.15 });
+            document.querySelectorAll('.anim-element').forEach(el => observer.observe(el));
+        });
+
+        // --- CONTADOR REGRESIVO (27 de marzo de 2027, 5:00 p.m.) ---
+        const countdownDate = new Date(2027, 2, 27, 17, 0, 0).getTime();
+        const timerInterval = setInterval(function () {
+            const now = new Date().getTime();
+            const distance = countdownDate - now;
+
+            if (distance < 0) {
+                clearInterval(timerInterval);
+                ["days", "hours", "minutes", "seconds"].forEach(id => document.getElementById(id).innerText = "00");
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = days.toString().padStart(2, '0');
+            document.getElementById("hours").innerText = hours.toString().padStart(2, '0');
+            document.getElementById("minutes").innerText = minutes.toString().padStart(2, '0');
+            document.getElementById("seconds").innerText = seconds.toString().padStart(2, '0');
+        }, 1000);
+
+        // --- SISTEMA DE PASES ---
+        let pasesAsignados = 0;
+        let nombreInvitado = "Invitado Especial";
+        const urlParams = new URLSearchParams(window.location.search);
+
+        const dbInvitados = {
+            "1": { nombre: "Fam. Ejemplo", pases: 5 },
+            "2": { nombre: "Invitado Especial", pases: 2 }
+        };
+
+        let parametroId = urlParams.get('id');
+        let parametroPases = urlParams.get('p') || urlParams.get('pases');
+        const currentPhoneNumber = "13464615931";
+
+        if (parametroId && dbInvitados[parametroId]) {
+            pasesAsignados = dbInvitados[parametroId].pases;
+            nombreInvitado = dbInvitados[parametroId].nombre;
+            const inputName = document.getElementById("rsvp-name");
+            inputName.value = nombreInvitado;
+            inputName.disabled = true;
+        } else if (parametroPases && !isNaN(parametroPases)) {
+            pasesAsignados = parseInt(parametroPases);
+        } else {
+            pasesAsignados = 10;
+        }
+
+        if (pasesAsignados > 0 && parametroId) {
+            const pasesSection = document.getElementById('pases-section');
+            if (pasesSection) {
+                pasesSection.style.display = 'block';
+                document.getElementById('ticket-count').innerText = pasesAsignados;
+                const nameEl = document.getElementById('ticket-name');
+                if (nameEl) { nameEl.removeAttribute('data-i18n'); nameEl.innerText = nombreInvitado; }
+            }
+        }
+
+        // ================= IDIOMAS (ES / EN) =================
+        const I18N = {
+            es: {
+                docTitle: "Mis XV Años - Meylyn Roman Velasquez",
+                xv: "Mis XV Años", hint: "Toca para abrir tu invitación",
+                parents: "Con el amor y la bendición de mis padres",
+                dateIntro: "Te invito a celebrar conmigo el", dateMain: "27 de Marzo",
+                days: "Días", hrs: "Hrs", min: "Min", sec: "Seg", month: "Marzo",
+                d0: "D", d1: "L", d2: "M", d3: "M", d4: "J", d5: "V", d6: "S",
+                addCal: "Agendar Evento", calTitle: "XV Años de Meylyn Roman Velasquez",
+                calDetails: "Te esperamos para celebrar los XV Años de Meylyn", 
+                reception: "Recepción", recTime: "5:00 p.m. &nbsp;a&nbsp; 1:00 a.m.",
+                openMaps: "Abrir en Maps", mapTitle: "Ubicación de la recepción",
+                itinerary: "Itinerario", dinner: "Comida", presentation: "Presentación", dance: "Baile",
+                dress: "Código de Vestimenta",
+                dressNote: "Te pido amablemente <strong>reservar el color rosa</strong> exclusivamente para la quinceañera.",
+                gifts: "Mesa de Regalos", envelopes: "Lluvia de Sobres",
+                giftsNote: "Tu presencia es el mejor regalo. Si deseas tener un detalle conmigo, habrá un cofre en la recepción para recibir tu lluvia de sobres.",
+                quote: "“Gracias por acompañarme en este día tan especial. Su presencia y cariño significan muchísimo para mí. Espero compartir con ustedes momentos inolvidables y crear recuerdos que llevaré siempre en mi corazón. ¡Gracias por ser parte de este sueño!”",
+                capture: "Captura la Magia", live: "Galería en Vivo",
+                liveNote: "Ayúdame a guardar cada momento de esta noche. Comparte las fotos y videos que tomes directamente en nuestro álbum digital.",
+                upload: "Subir mis Fotos",
+                pass: "Tu Pase de Invitado", royal: "Invitación Real", guestDefault: "Invitado Especial",
+                reserved: "Lugares Reservados", showScreen: "Muestra esta pantalla al llegar a la recepción",
+                confirm: "Confirmar Asistencia",
+                rsvpNote: "Agradeceré tu confirmación lo antes posible para preparar una velada perfecta.",
+                rsvpName: "Tu nombre y apellido", join: "¿Me acompañarás en mi fiesta?",
+                yes: "Con gusto asistiré", no: "No me será posible asistir", guestsQ: "¿Cuántas personas asisten?",
+                sendWA: "Confirmar por WhatsApp",
+                wishesTag: "Mensajes Especiales", wall: "Muro de los Deseos",
+                wallNote: "Déjame unas palabras que atesoraré por siempre.",
+                wishName: "De parte de...", wishMsg: "Escribe aquí tu mensaje...", sendMsg: "Enviar Mensaje",
+                music: "Controlar música",
+                alertRsvp: "Por favor, escribe tu nombre y selecciona una opción de asistencia.",
+                alertGuests: "Por favor, indica cuántas personas asistirán.",
+                alertWish: "Por favor, ingresa tu nombre y tu mensaje.",
+                waYes: "¡Hola! Soy {name}. Sí, confirmo con gusto mi asistencia a tus XV años. Seremos {guests} persona(s) en total.",
+                waNo: "¡Hola! Soy {name}. Lamentablemente no me será posible asistir a tus XV años. Agradezco mucho la invitación.",
+                waWish: "Hola Meylyn, soy {name}. Te envío este mensaje con mucho cariño:\n\n“{wish}”"
+            },
+            en: {
+                docTitle: "My Quinceañera - Meylyn Roman Velasquez",
+                xv: "My Quinceañera", hint: "Tap to open your invitation",
+                parents: "With the love and blessing of my parents",
+                dateIntro: "I invite you to celebrate with me on", dateMain: "March 27",
+                days: "Days", hrs: "Hrs", min: "Min", sec: "Sec", month: "March",
+                d0: "S", d1: "M", d2: "T", d3: "W", d4: "T", d5: "F", d6: "S",
+                addCal: "Add to Calendar", calTitle: "Meylyn Roman Velasquez's Quinceañera",
+                calDetails: "We can't wait to celebrate Meylyn's quinceañera with you",
+                reception: "Reception", recTime: "5:00 p.m. &nbsp;to&nbsp; 1:00 a.m.",
+                openMaps: "Open in Maps", mapTitle: "Reception location",
+                itinerary: "Schedule", dinner: "Dinner", presentation: "Presentation", dance: "Dance",
+                dress: "Dress Code",
+                dressNote: "Please kindly reserve the color <strong>pink</strong> exclusively for the quinceañera.",
+                gifts: "Gift Table", envelopes: "Envelope Shower",
+                giftsNote: "Your presence is the best gift. If you would like to give me something, there will be a chest at the reception for your gift envelopes.",
+                quote: "“Thank you for joining me on this very special day. Your presence and affection mean so much to me. I hope to share unforgettable moments with you and create memories I will always carry in my heart. Thank you for being part of this dream!”",
+                capture: "Capture the Magic", live: "Live Gallery",
+                liveNote: "Help me keep every moment of this night. Share the photos and videos you take directly in our digital album.",
+                upload: "Upload My Photos",
+                pass: "Your Guest Pass", royal: "Royal Invitation", guestDefault: "Special Guest",
+                reserved: "Reserved Seats", showScreen: "Show this screen when you arrive at the reception",
+                confirm: "Confirm Attendance",
+                rsvpNote: "I would appreciate your reply as soon as possible so I can prepare a perfect evening.",
+                rsvpName: "Your first and last name", join: "Will you join me at my party?",
+                yes: "I'll gladly attend", no: "I'm unable to attend", guestsQ: "How many people are attending?",
+                sendWA: "Confirm via WhatsApp",
+                wishesTag: "Special Messages", wall: "Wall of Wishes",
+                wallNote: "Leave me a few words that I will treasure forever.",
+                wishName: "From...", wishMsg: "Write your message here...", sendMsg: "Send Message",
+                music: "Control music",
+                alertRsvp: "Please enter your name and select an attendance option.",
+                alertGuests: "Please tell us how many people will attend.",
+                alertWish: "Please enter your name and your message.",
+                waYes: "Hello! I'm {name}. Yes, I'm happy to confirm my attendance at your quinceañera. There will be {guests} of us in total.",
+                waNo: "Hello! I'm {name}. Unfortunately I won't be able to attend your quinceañera. Thank you so much for the invitation.",
+                waWish: "Hello Meylyn, I'm {name}. I'm sending you this message with lots of love:\n\n“{wish}”"
+            }
+        };
+
+        let currentLang = 'es';
+        try {
+            const saved = localStorage.getItem('invitation-lang');
+            if (saved === 'es' || saved === 'en') currentLang = saved;
+        } catch (e) {}
+
+        function t(key) { return I18N[currentLang][key]; }
+        function personsLabel(n) {
+            if (currentLang === 'en') return n === 1 ? '1 person' : n + ' people';
+            return n === 1 ? '1 persona' : n + ' personas';
+        }
+
+        const rsvpStatus = document.getElementById("rsvp-status");
+        const rsvpGuests = document.getElementById("rsvp-guests");
+        const calLink = document.getElementById("cal-link");
+
+        function buildGuestOptions() {
+            const prev = rsvpGuests.value;
+            let html = `<option value="" disabled ${prev ? '' : 'selected'}>${t('guestsQ')}</option>`;
+            for (let i = 1; i <= pasesAsignados; i++) {
+                html += `<option value="${i}" ${String(i) === prev ? 'selected' : ''}>${personsLabel(i)}</option>`;
+            }
+            rsvpGuests.innerHTML = html;
+        }
+
+        function applyLang(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang;
+            document.title = t('docTitle');
+            document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+            document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+            document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+            document.querySelectorAll('[data-i18n-title]').forEach(el => { el.setAttribute('title', t(el.dataset.i18nTitle)); });
+            if (rsvpStatus.value === 'yes') buildGuestOptions();
+
+            calLink.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+                + '&text=' + encodeURIComponent(t('calTitle'))
+                + '&dates=20270327T170000/20270328T010000'
+                + '&location=' + encodeURIComponent('Reyes Reception Hall')
+                + '&details=' + encodeURIComponent(t('calDetails'));
+
+            document.querySelectorAll('.lang-switch button').forEach(b => {
+                const on = b.dataset.lang === lang;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            try { localStorage.setItem('invitation-lang', lang); } catch (e) {}
+        }
+
+        document.querySelectorAll('.lang-switch button').forEach(b => {
+            b.addEventListener('click', () => applyLang(b.dataset.lang));
+        });
+
+        rsvpStatus.addEventListener('change', (e) => {
+            if (e.target.value === 'yes') {
+                rsvpGuests.style.display = 'block';
+                rsvpGuests.value = "";
+                buildGuestOptions();
+            } else {
+                rsvpGuests.style.display = 'none';
+                rsvpGuests.value = "";
+            }
+        });
+
+        // --- ENVÍO DE ASISTENCIA A WHATSAPP ---
+        function sendRSVP() {
+            const name = document.getElementById("rsvp-name").value.trim();
+            const status = rsvpStatus.value;
+            const guests = rsvpGuests.value;
+
+            if (name === "" || status === "") { alert(t('alertRsvp')); return; }
+            if (status === "yes" && guests === "") { alert(t('alertGuests')); return; }
+
+            const text = status === "yes"
+                ? t('waYes').replace('{name}', () => name).replace('{guests}', () => guests)
+                : t('waNo').replace('{name}', () => name);
+            window.open(`https://wa.me/${currentPhoneNumber}?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        // --- ENVÍO DE MENSAJE DE DESEOS A WHATSAPP ---
+        function sendWish() {
+            const name = document.getElementById("wish-name").value.trim();
+            const wish = document.getElementById("wish-message").value.trim();
+
+            if (name === "" || wish === "") { alert(t('alertWish')); return; }
+            const text = t('waWish').replace('{name}', () => name).replace('{wish}', () => wish);
+            window.open(`https://wa.me/${currentPhoneNumber}?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        // Idioma inicial (guardado o español)
+        applyLang(currentLang);
+    </script>
+</body>
+</html>
